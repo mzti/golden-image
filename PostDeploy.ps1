@@ -145,4 +145,70 @@ try {
 }
 catch {}
 
+#
+# LIMPEZA FINAL
+#
+
+try {
+
+    Remove-Item `
+        "C:\Scripts\PostDeploy.ps1" `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Scripts\CleanGolden.ps1" `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Windows\Setup\Scripts\SetupComplete.cmd" `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Windows\System32\Sysprep\unattend.xml" `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Scripts" `
+        -Recurse `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Windows\Setup\Scripts" `
+        -Recurse `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
 Write-Host "FINALIZADO"
