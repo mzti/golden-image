@@ -11,7 +11,7 @@ Write-Host "Removendo pacotes AppX problemáticos..." -ForegroundColor Yellow
 $Packages = @(
     "*WinGet*",
     "*Winget.Source*",
-    "*PowerShell*",
+    "*Microsoft.PowerShell*",
     "*WindowsTerminal*"
 )
 
