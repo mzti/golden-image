@@ -146,6 +146,37 @@ try {
 catch {}
 
 #
+# REINSTALA POWERSHELL 7
+#
+
+try {
+
+    winget install Microsoft.PowerShell `
+        --accept-package-agreements `
+        --accept-source-agreements
+
+}
+catch {}
+
+#
+# REPARA WINGET
+#
+
+try {
+
+    Start-BitsTransfer `
+        -Source "https://cdn.winget.microsoft.com/cache/source.msix" `
+        -Destination "$env:TEMP\source.msix" `
+        -ErrorAction SilentlyContinue
+
+    Add-AppPackage `
+        -Path "$env:TEMP\source.msix" `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+#
 # LIMPEZA FINAL
 #
 

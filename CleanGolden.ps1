@@ -3,30 +3,53 @@ Write-Host "MZTI GOLDEN CLEANUP" -ForegroundColor Cyan
 Write-Host ""
 
 #
-# REMOÇÃO DE PACOTES QUE COSTUMAM QUEBRAR O SYSPREP
+# APPX QUE BLOQUEIAM O SYSPREP
 #
 
-Write-Host "Removendo pacotes AppX problemáticos..." -ForegroundColor Yellow
+Write-Host "Removendo AppX problematicos..." -ForegroundColor Yellow
 
-$Packages = @(
-    "*Winget.Source*",
-    "*Microsoft.PowerShell*"
-)
+try {
 
-foreach ($Package in $Packages) {
-    try {
-        Get-AppxPackage -AllUsers $Package |
+    Get-AppxPackage -AllUsers |
+    Where-Object {
+        $_.Name -eq "Microsoft.Winget.Source"
+    } |
+    ForEach-Object {
+
+        Write-Host "Removendo $($_.Name)"
+
         Remove-AppxPackage `
+            -Package $_.PackageFullName `
             -AllUsers `
             -ErrorAction SilentlyContinue
+
     }
-    catch {}
+
 }
+catch {}
 
+try {
 
+    Get-AppxPackage -AllUsers |
+    Where-Object {
+        $_.Name -eq "Microsoft.PowerShell"
+    } |
+    ForEach-Object {
+
+        Write-Host "Removendo $($_.Name)"
+
+        Remove-AppxPackage `
+            -Package $_.PackageFullName `
+            -AllUsers `
+            -ErrorAction SilentlyContinue
+
+    }
+
+}
+catch {}
 
 #
-# TEMP DO USUÁRIO
+# TEMP DO USUARIO
 #
 
 Remove-Item `
@@ -50,9 +73,11 @@ Remove-Item `
 #
 
 try {
+
     Clear-RecycleBin `
         -Force `
         -ErrorAction SilentlyContinue
+
 }
 catch {}
 
@@ -77,4 +102,6 @@ DISM /Online `
     /StartComponentCleanup `
     /ResetBase
 
+Write-Host ""
+Write-Host "LIMPEZA FINALIZADA" -ForegroundColor Green
 Write-Host ""
