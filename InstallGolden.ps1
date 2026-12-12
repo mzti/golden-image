@@ -28,7 +28,7 @@ New-Item `
 Write-Host "Baixando arquivos..." -ForegroundColor Yellow
 
 Invoke-WebRequest `
-    -Uri "$Repo/Unattend.xml" `
+    -Uri "$Repo/unattend.xml" `
     -OutFile "C:\Windows\System32\Sysprep\Unattend.xml"
 
 Invoke-WebRequest `
