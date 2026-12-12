@@ -1,5 +1,3 @@
-# Salvar em C:\Scripts.
-
 Set-ExecutionPolicy Bypass -Scope Process -Force
 
 Write-Host "MZTI POST DEPLOY"
