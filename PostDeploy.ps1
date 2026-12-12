@@ -3,7 +3,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 Write-Host "MZTI POST DEPLOY"
 
 #
-# Criação do usuário padrão
+# CRIA USUÁRIO
 #
 
 try {
@@ -18,7 +18,55 @@ try {
 catch {}
 
 #
-# Instalação do PSWindowsUpdate
+# VARIÁVEIS DO MZTOOL
+#
+
+try {
+
+    [Environment]::SetEnvironmentVariable(
+        "TOOL",
+        "C:\MZTOOL",
+        "User"
+    )
+
+    [Environment]::SetEnvironmentVariable(
+        "MZTOOL",
+        "PowerShell irm https://raw.githubusercontent.com/mzti/mztool/main/mztool.ps1 | iex",
+        "User"
+    )
+
+}
+catch {}
+
+#
+# REPARA / REINSTALA WINGET
+#
+
+try {
+
+    Start-BitsTransfer `
+        -Source "https://cdn.winget.microsoft.com/cache/source.msix" `
+        -Destination "$env:TEMP\source.msix" `
+        -ErrorAction SilentlyContinue
+
+    Add-AppxPackage `
+        -Path "$env:TEMP\source.msix" `
+        -ErrorAction SilentlyContinue
+
+    Start-BitsTransfer `
+        -Source "https://github.com/microsoft/winget-cli/releases/latest/download/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle" `
+        -Destination "$env:TEMP\AppInstaller.msixbundle" `
+        -ErrorAction SilentlyContinue
+
+    Add-AppxPackage `
+        -Path "$env:TEMP\AppInstaller.msixbundle" `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+#
+# PSWINDOWSUPDATE
 #
 
 try {
@@ -37,8 +85,7 @@ try {
 catch {}
 
 #
-# Remove dispositivos ocultos
-# Mesmo conceito do REMOVEGHOSTDRIVERS do MZTOOL
+# REMOVE GHOST DRIVERS
 #
 
 try {
@@ -55,8 +102,7 @@ try {
 catch {}
 
 #
-# Windows Update + Drivers
-# Mesmo conceito do WINUPDATE do MZTOOL
+# WINDOWS UPDATE
 #
 
 try {
@@ -70,9 +116,7 @@ try {
 catch {}
 
 #
-# Atualização dos aplicativos já presentes na Golden
-#
-# Mesmo conceito do WINGETUPGRADE do MZTOOL
+# WINGET UPGRADE
 #
 
 try {
@@ -89,8 +133,7 @@ try {
 catch {}
 
 #
-# AnyDesk portátil
-# Mesmo link do MZTOOL
+# ANYDESK
 #
 
 try {
@@ -101,17 +144,5 @@ try {
 
 }
 catch {}
-
-[Environment]::SetEnvironmentVariable(
-    "TOOL",
-    "C:\MZTOOL",
-    "User"
-)
-
-[Environment]::SetEnvironmentVariable(
-    "MZTOOL",
-    "PowerShell irm https://raw.githubusercontent.com/mzti/mztool/main/mztool.ps1 | iex",
-    "User"
-)
 
 Write-Host "FINALIZADO"
