@@ -9,10 +9,8 @@ Write-Host ""
 Write-Host "Removendo pacotes AppX problemáticos..." -ForegroundColor Yellow
 
 $Packages = @(
-    "*WinGet*",
     "*Winget.Source*",
-    "*Microsoft.PowerShell*",
-    "*WindowsTerminal*"
+    "*Microsoft.PowerShell*"
 )
 
 foreach ($Package in $Packages) {
