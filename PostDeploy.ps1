@@ -3,19 +3,58 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 Write-Host "MZTI POST DEPLOY"
 
 #
-# CRIA USUÁRIO
+# CRIAÇÃO DO USUÁRIO
 #
+
+Write-Host "Criando usuario User..."
 
 try {
 
     if (-not (Get-LocalUser -Name "User" -ErrorAction SilentlyContinue)) {
-        net user User "" /add
+
+        $Password = ConvertTo-SecureString `
+            "" `
+            -AsPlainText `
+            -Force
+
+        New-LocalUser `
+            -Name "User" `
+            -Password $Password `
+            -PasswordNeverExpires
+
     }
 
-    net localgroup Administrators User /add
+    $AdminGroup = Get-LocalGroup |
+    Where-Object SID -Match "S-1-5-32-544"
+
+    Add-LocalGroupMember `
+        -Group $AdminGroup.Name `
+        -Member "User"
 
 }
-catch {}
+catch {
+
+    Write-Host $_.Exception.Message
+
+}
+
+Write-Host "Adicionando User ao grupo Administradores..."
+
+try {
+
+    $AdminGroup = Get-LocalGroup |
+    Where-Object SID -Match "S-1-5-32-544"
+
+    Add-LocalGroupMember `
+        -Group $AdminGroup.Name `
+        -Member "User"
+
+}
+catch {
+
+    Write-Host $_.Exception.Message
+
+}
 
 #
 # VARIÁVEIS DO MZTOOL
