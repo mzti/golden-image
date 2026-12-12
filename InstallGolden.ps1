@@ -29,7 +29,7 @@ Write-Host "Baixando arquivos..." -ForegroundColor Yellow
 
 Invoke-WebRequest `
     -Uri "$Repo/unattend.xml" `
-    -OutFile "C:\Windows\System32\Sysprep\Unattend.xml"
+    -OutFile "C:\Windows\System32\Sysprep\unattend.xml"
 
 Invoke-WebRequest `
     -Uri "$Repo/PostDeploy.ps1" `
