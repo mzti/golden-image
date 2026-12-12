@@ -10,7 +10,9 @@ Write-Host "Removendo pacotes AppX problemáticos..." -ForegroundColor Yellow
 
 $Packages = @(
     "*WinGet*",
-    "*Winget.Source*"
+    "*Winget.Source*",
+    "*PowerShell*",
+    "*WindowsTerminal*"
 )
 
 foreach ($Package in $Packages) {
@@ -22,6 +24,8 @@ foreach ($Package in $Packages) {
     }
     catch {}
 }
+
+
 
 #
 # TEMP DO USUÁRIO
