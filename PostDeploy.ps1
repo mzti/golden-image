@@ -31,8 +31,11 @@ catch {}
 # TASKBAR
 #
 
-$TaskbarLayout =
-@"
+function PINICONS {
+
+    #Fixa os ícones dos softwares Google Chrome, Acrobat Reader, Microsoft Word e do Windows Explorer na barra de tarefas e remove os demais ícones.
+    $TASKBAR =
+    @"
 <?xml version="1.0" encoding="utf-8"?>
 <LayoutModificationTemplate
     xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification"
@@ -55,14 +58,136 @@ $TaskbarLayout =
 </LayoutModificationTemplate>
 "@
 
-New-Item `
-    -ItemType Directory `
-    -Path "C:\Scripts" `
-    -Force | Out-Null
+    # Define o caminho do arquivo de layout
+    [System.IO.FileInfo]$PATH = "$($env:ProgramData)\provisioning\taskbar_layout.xml"
+    if (-not $PATH.Directory.Exists) {
+        $PATH.Directory.Create()
+    }
 
-$TaskbarLayout |
-Set-Content `
-    "C:\Scripts\TaskbarLayout.xml"
+    # Cria o arquivo XML com o layout da taskbar
+    $TASKBAR | Out-File $PATH.FullName -Encoding utf8
+
+    # Define as configurações do registro utilizando o caminho correto ($PATH.FullName)
+    $settings = @(
+        [PSCustomObject]@{
+            Path  = "SOFTWARE\Policies\Microsoft\Windows\Explorer"
+            Value = $PATH.FullName
+            Name  = "StartLayoutFile"
+            Type  = [Microsoft.Win32.RegistryValueKind]::ExpandString
+        },
+        [PSCustomObject]@{
+            Path  = "SOFTWARE\Policies\Microsoft\Windows\Explorer"
+            Value = 1
+            Name  = "LockedStartLayout"
+        }
+    ) | Group-Object Path
+
+    foreach ($setting in $settings) {
+        # Abre ou cria a chave no registro
+        $registry = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($setting.Name, $true)
+        if ($null -eq $registry) {
+            $registry = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($setting.Name, $true)
+        }
+        # Define as propriedades para essa chave
+        $setting.Group | ForEach-Object {
+            if (-not $_.Type) {
+                $registry.SetValue($_.Name, $_.Value)
+            }
+            else {
+                $registry.SetValue($_.Name, $_.Value, $_.Type)
+            }
+        }
+        $registry.Dispose()
+    }
+
+    Write-Host "Layout da taskbar e configurações foram aplicadas com sucesso!"
+
+
+    #Remove o ícone do Microsoft CoPilot da barra de tarefas.
+    $settings = [PSCustomObject]@{
+        Path  = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+        Value = 0
+        Name  = 'ShowCopilotButton'
+    } | Group-Object Path
+
+    foreach ($setting in $settings) {
+        $registry = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($setting.Name, $true)
+        if ($null -eq $registry) {
+            $registry = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($setting.Name, $true)
+        }
+        $setting.Group | ForEach-Object {
+            if (!$_.Type) {
+                $registry.SetValue($_.name, $_.value)
+            }
+            else {
+                $registry.SetValue($_.name, $_.value, $_.type)
+            }
+        }
+        $registry.Dispose()
+    }
+
+    function TRAYICONS {
+
+        #Define e personaliza as configurações dos ícones da barra de tarefas.
+        $property = @{
+            "Start_SearchFiles"           = 2
+            "ServerAdminUI"               = 0
+            "Hidden"                      = 1
+            "ShowCompColor"               = 1
+            "HideFileExt"                 = 1
+            "DontPrettyPath"              = 0
+            "ShowInfoTip"                 = 1
+            "HideIcons"                   = 0
+            "MapNetDrvBtn"                = 0
+            "WebView"                     = 1
+            "Filter"                      = 0
+            "ShowSuperHidden"             = 0
+            "SeparateProcess"             = 0
+            "AutoCheckSelect"             = 0
+            "IconsOnly"                   = 0
+            "ShowTypeOverlay"             = 1
+            "ShowStatusBar"               = 1
+            "ListviewAlphaSelect"         = 1
+            "ListviewShadow"              = 1
+            "TaskbarAnimations"           = 1
+            "TaskbarSizeMove"             = 0
+            "DisablePreviewDesktop"       = 1
+            "TaskbarSmallIcons"           = 0
+            "TaskbarAutoHideInTabletMode" = 0
+            "ShellMigrationLevel"         = 3
+            "StartShownOnUpgrade"         = 1
+            "ReindexedProfile"            = 1
+            "StartMenuInit"               = 13
+            "OTPTBAttempted"              = 1
+            "WinXMigrationLevel"          = 1
+            "OTPTBImprSuccess"            = 1
+            "ShowCopilotButton"           = 0
+            "ShowTaskViewButton"          = 0
+        }
+
+        foreach ($name in $property.Keys) {
+            Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name $name -Value $property[$name] -Type DWord
+        }
+
+        Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarStateLastRun" -Value 0x5eae966600000000 -Type QWord
+
+    }
+    
+    TRAYICONS
+
+    #Desabilita as notificações da central de ações.    
+    If (!(Test-Path 'HKCU:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -ErrorAction SilentlyContinue)) {
+        New-Item -Path 'HKCU:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -ErrorAction SilentlyContinue
+    }
+    Set-ItemProperty -Path 'HKCU:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name 'DisableNotificationCenter' -Type DWord -Value 1
+    Set-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications' -Name 'ToastEnabled' -Type DWord -Value 0
+  
+
+          
+}
+
+PINICONS
+
 
 #
 # REPARA / REINSTALA WINGET
