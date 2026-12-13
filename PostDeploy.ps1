@@ -31,36 +31,29 @@ catch {}
 # TASKBAR
 #
 
-$TaskbarLayout = @'
+$TaskbarLayout =
+@"
 <?xml version="1.0" encoding="utf-8"?>
 <LayoutModificationTemplate
-xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification"
-xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout"
-xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout"
-Version="1">
-
-<CustomTaskbarLayoutCollection PinListPlacement="Replace">
-
-<defaultlayout:TaskbarLayout>
-
-<taskbar:TaskbarPinList>
-
-<taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer"/>
-
-<taskbar:DesktopApp DesktopApplicationID="Chrome"/>
-
-<taskbar:DesktopApp DesktopApplicationLinkPath="%ProgramData%\Microsoft\Windows\Start Menu\Programs\Adobe Acrobat.lnk"/>
-
-<taskbar:DesktopApp DesktopApplicationLinkPath="%ProgramData%\Microsoft\Windows\Start Menu\Programs\Word.lnk"/>
-
-</taskbar:TaskbarPinList>
-
-</defaultlayout:TaskbarLayout>
-
-</CustomTaskbarLayoutCollection>
-
+    xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification"
+    xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout"
+    xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout"
+    xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout"
+    Version="1">
+  <CustomTaskbarLayoutCollection PinListPlacement="Replace">
+    <defaultlayout:TaskbarLayout>
+      <taskbar:TaskbarPinList>
+        <taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer" />
+        <taskbar:DesktopApp DesktopApplicationID="Chrome" />
+        <taskbar:DesktopApp DesktopApplicationID="{6D809377-6AF0-444B-8957-A3773F02200E}\Adobe\Acrobat DC\Acrobat\Acrobat.exe" />
+        <taskbar:DesktopApp DesktopApplicationID="Microsoft.Office.WINWORD.EXE.15" />
+        <taskbar:DesktopApp DesktopApplicationID="C:\ProgramData\Microsoft\Windows\Start Menu\Programs\WINWORD.lnk" />
+        <taskbar:DesktopApp DesktopApplicationID="{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}\Microsoft Office\Office12\WINWORD.exe" /> 
+      </taskbar:TaskbarPinList>
+    </defaultlayout:TaskbarLayout>
+  </CustomTaskbarLayoutCollection>
 </LayoutModificationTemplate>
-'@
+"@
 
 New-Item `
     -ItemType Directory `
