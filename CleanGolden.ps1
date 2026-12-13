@@ -28,25 +28,6 @@ try {
 }
 catch {}
 
-try {
-
-    Get-AppxPackage -AllUsers |
-    Where-Object {
-        $_.Name -eq "Microsoft.PowerShell"
-    } |
-    ForEach-Object {
-
-        Write-Host "Removendo $($_.Name)"
-
-        Remove-AppxPackage `
-            -Package $_.PackageFullName `
-            -AllUsers `
-            -ErrorAction SilentlyContinue
-
-    }
-
-}
-catch {}
 
 #
 # TEMP DO USUARIO
