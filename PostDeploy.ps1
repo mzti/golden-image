@@ -3,6 +3,75 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 Write-Host "MZTI POST DEPLOY"
 
 #
+# REMOVER WIDGETS
+#
+
+try {
+
+    Get-AppxPackage *WebExperience* |
+    Remove-AppxPackage `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    reg add `
+        "HKLM\SOFTWARE\Policies\Microsoft\Dsh" `
+        /v AllowNewsAndInterests `
+        /t REG_DWORD `
+        /d 0 `
+        /f
+
+}
+catch {}
+
+#
+# TASKBAR
+#
+
+$TaskbarLayout = @'
+<?xml version="1.0" encoding="utf-8"?>
+<LayoutModificationTemplate
+xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification"
+xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout"
+xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout"
+Version="1">
+
+<CustomTaskbarLayoutCollection PinListPlacement="Replace">
+
+<defaultlayout:TaskbarLayout>
+
+<taskbar:TaskbarPinList>
+
+<taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer"/>
+
+<taskbar:DesktopApp DesktopApplicationID="Chrome"/>
+
+<taskbar:DesktopApp DesktopApplicationLinkPath="%ProgramData%\Microsoft\Windows\Start Menu\Programs\Adobe Acrobat.lnk"/>
+
+<taskbar:DesktopApp DesktopApplicationLinkPath="%ProgramData%\Microsoft\Windows\Start Menu\Programs\Word.lnk"/>
+
+</taskbar:TaskbarPinList>
+
+</defaultlayout:TaskbarLayout>
+
+</CustomTaskbarLayoutCollection>
+
+</LayoutModificationTemplate>
+'@
+
+New-Item `
+    -ItemType Directory `
+    -Path "C:\Scripts" `
+    -Force | Out-Null
+
+$TaskbarLayout |
+Set-Content `
+    "C:\Scripts\TaskbarLayout.xml"
+
+#
 # REPARA / REINSTALA WINGET
 #
 
