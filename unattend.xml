@@ -52,8 +52,6 @@
 
                 <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
 
-                <HideLocalAccountScreen>true</HideLocalAccountScreen>
-
                 <ProtectYourPC>3</ProtectYourPC>
 
                 <SkipMachineOOBE>true</SkipMachineOOBE>
@@ -61,6 +59,34 @@
                 <SkipUserOOBE>true</SkipUserOOBE>
 
             </OOBE>
+
+            <UserAccounts>
+
+                <LocalAccounts>
+
+                    <LocalAccount wcm:action="add">
+
+                        <Name>User</Name>
+
+                        <DisplayName>User</DisplayName>
+
+                        <Group>Administrators</Group>
+
+                    </LocalAccount>
+
+                </LocalAccounts>
+
+            </UserAccounts>
+
+            <AutoLogon>
+
+                <Enabled>true</Enabled>
+
+                <Username>User</Username>
+
+                <LogonCount>1</LogonCount>
+
+            </AutoLogon>
 
         </component>
 
