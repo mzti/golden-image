@@ -1,3 +1,3 @@
 @echo off
-REM PostDeploy executa no primeiro login.
+REM No PostDeploy in SYSTEM context.
 exit /b 0

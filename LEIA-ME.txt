@@ -1,0 +1,11 @@
+MZTI Golden - fluxo simplificado para VM de estudos
+
+1. Substitua os arquivos do repo pelos arquivos deste pacote. Exclua StartPostDeploy.ps1 do repo: nao e mais utilizado.
+2. No Audit Mode, execute InstallGolden.ps1 elevado. Ele baixa os arquivos da main; faca o commit ANTES de executa-lo.
+3. Personalizacoes e AnyDesk sao preparados antes do Sysprep.
+4. Sysprep com unattend.xml cria User e FirstLogonCommands executa PostDeploy.ps1 visivelmente.
+5. PostDeploy faz APENAS Windows Update e Winget, grava log em C:\ProgramData\MZTI, e apaga C:\Scripts apos sucesso.
+6. Em caso de erro, preserva C:\Scripts. O script espera Enter antes de fechar.
+
+ATENCAO: A visibilidade/elevacao de FirstLogonCommands e a aplicacao do layout sao dependentes da build; teste em snapshot. CopyProfile nao garante todas as preferencias modernas do Windows 11. Sem validacao Windows SIM ou Sysprep real neste ambiente.
+O XML do layout preserva as entradas originais do MZTOOL, inclusive as antigas.
