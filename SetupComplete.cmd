@@ -1,3 +1,3 @@
 @echo off
-REM Legado: PostDeploy inicia no primeiro login pelo unattend.xml.
+REM PostDeploy executa no primeiro login.
 exit /b 0
