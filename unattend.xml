@@ -18,6 +18,14 @@
 
             <TimeZone>E. South America Standard Time</TimeZone>
 
+            <FirstLogonCommands>
+    <SynchronousCommand wcm:action="add">
+        <Order>1</Order>
+        <Description>MZTI PostDeploy</Description>
+        <CommandLine>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Scripts\StartPostDeploy.ps1</CommandLine>
+    </SynchronousCommand>
+</FirstLogonCommands>
+
         </component>
 
     </settings>

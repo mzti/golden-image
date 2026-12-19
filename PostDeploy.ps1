@@ -1,5 +1,13 @@
 Set-ExecutionPolicy Bypass -Scope Process -Force
 
+$LogDir = "C:\ProgramData\MZTI"
+
+New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
+
+Start-Transcript `
+    -Path "$LogDir\PostDeploy.log" `
+    -Append
+
 Write-Host "MZTI POST DEPLOY"
 
 #
@@ -295,35 +303,126 @@ try {
 catch {}
 
 #
-# REINSTALA POWERSHELL 7
+# WINGET - VERIFICAR, REPARAR E ATUALIZAR
+# Executar no primeiro login do User, com elevacao.
 #
 
-try {
+Write-Host "MZTI WINGET UPDATE" -ForegroundColor Cyan
 
-    winget install Microsoft.PowerShell `
+function Test-Winget {
+
+    $Command = Get-Command winget.exe -ErrorAction SilentlyContinue
+
+    if (-not $Command) {
+        return $false
+    }
+
+    try {
+        & $Command.Source --version | Out-Null
+        return ($LASTEXITCODE -eq 0)
+    }
+    catch {
+        return $false
+    }
+}
+
+#
+# VERIFICAR
+#
+
+if (-not (Test-Winget)) {
+
+    Write-Host "Winget indisponivel. Iniciando reparo..." -ForegroundColor Yellow
+
+    #
+    # PRIMEIRA TENTATIVA - REGISTRAR APP INSTALLER
+    #
+
+    try {
+
+        Add-AppxPackage `
+            -RegisterByFamilyName `
+            -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe `
+            -ErrorAction Stop
+
+    }
+    catch {
+        Write-Warning $_.Exception.Message
+    }
+
+    Start-Sleep -Seconds 5
+
+    #
+    # SEGUNDA TENTATIVA - REPARO OFICIAL
+    #
+
+    if (-not (Test-Winget)) {
+
+        Write-Host "Executando reparo completo..." -ForegroundColor Yellow
+
+        try {
+
+            Install-PackageProvider `
+                -Name NuGet `
+                -Force `
+                -ErrorAction Stop | Out-Null
+
+            Install-Module `
+                -Name Microsoft.WinGet.Client `
+                -Repository PSGallery `
+                -Force `
+                -ErrorAction Stop
+
+            Import-Module Microsoft.WinGet.Client -ErrorAction Stop
+
+            Repair-WinGetPackageManager `
+                -Force `
+                -Latest `
+                -ErrorAction Stop
+
+        }
+        catch {
+            Write-Warning "Falha no reparo: $($_.Exception.Message)"
+        }
+    }
+}
+
+#
+# VALIDACAO FINAL
+#
+
+if (-not (Test-Winget)) {
+    throw "Winget continua indisponivel apos o reparo."
+}
+
+Write-Host "[OK] Winget funcionando." -ForegroundColor Green
+
+#
+# ATUALIZACAO DOS APLICATIVOS
+#
+
+for ($i = 1; $i -le 2; $i++) {
+
+    Write-Host "Winget Upgrade All - Execucao $i/2" -ForegroundColor Cyan
+
+    winget upgrade --all `
+        --accept-source-agreements `
         --accept-package-agreements `
-        --accept-source-agreements
+        --disable-interactivity
 
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "Winget retornou codigo $LASTEXITCODE na execucao $i."
+    }
 }
+
+Write-Host "Processamento do Winget finalizado." -ForegroundColor Green
+
 catch {}
 
-#
-# REPARA WINGET
-#
+Write-Host ""
+Write-Host "MZTI POST DEPLOY FINALIZADO" -ForegroundColor Green
 
-try {
-
-    Start-BitsTransfer `
-        -Source "https://cdn.winget.microsoft.com/cache/source.msix" `
-        -Destination "$env:TEMP\source.msix" `
-        -ErrorAction SilentlyContinue
-
-    Add-AppPackage `
-        -Path "$env:TEMP\source.msix" `
-        -ErrorAction SilentlyContinue
-
-}
-catch {}
+Stop-Transcript
 
 #
 # LIMPEZA FINAL
@@ -372,7 +471,7 @@ catch {}
 try {
 
     Remove-Item `
-        "C:\Scripts" `
+        "C:\Windows\Setup\Scripts" `
         -Recurse `
         -Force `
         -ErrorAction SilentlyContinue
@@ -383,7 +482,18 @@ catch {}
 try {
 
     Remove-Item `
-        "C:\Windows\Setup\Scripts" `
+        "C:\Windows.old" `
+        -Recurse `
+        -Force `
+        -ErrorAction SilentlyContinue
+
+}
+catch {}
+
+try {
+
+    Remove-Item `
+        "C:\Scripts" `
         -Recurse `
         -Force `
         -ErrorAction SilentlyContinue

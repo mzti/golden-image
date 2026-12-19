@@ -111,6 +111,10 @@ try {
         -Destination "C:\Scripts\CleanGolden.ps1"
 
     Get-RepoFile `
+        -Uri "$Repo/StartPostDeploy.ps1" `
+        -Destination "C:\Scripts\StartPostDeploy.ps1"
+
+    Get-RepoFile `
         -Uri "$Repo/SetupComplete.cmd" `
         -Destination "C:\Windows\Setup\Scripts\SetupComplete.cmd"
 
