@@ -1,216 +1,34 @@
-# InstallGolden.ps1
-# MZTI Golden Image Installer
-
-$Repo = "https://raw.githubusercontent.com/mzti/golden-image/main"
-
-Write-Host ""
-Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host "       MZTI GOLDEN INSTALLER"
-Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host ""
-
-#
-# Verificações
-#
-
-if (-not (Test-Path "C:\Windows\System32\Sysprep")) {
-    Write-Host "Sysprep nao encontrado." -ForegroundColor Red
-    return
-}
-
-#
-# Função de Download
-#
-
-function Get-RepoFile {
-
-    param(
-        [string]$Uri,
-        [string]$Destination
-    )
-
-    try {
-
-        Write-Host ""
-        Write-Host "Validando $Uri"
-
-        $Response = Invoke-WebRequest `
-            -Uri $Uri `
-            -Method Head `
-            -UseBasicParsing `
-            -ErrorAction Stop
-
-        if ($Response.StatusCode -ne 200) {
-            throw "HTTP $($Response.StatusCode)"
-        }
-
-        Invoke-WebRequest `
-            -Uri $Uri `
-            -OutFile $Destination `
-            -UseBasicParsing `
-            -ErrorAction Stop
-
-        if (-not (Test-Path $Destination)) {
-            throw "Arquivo nao encontrado apos download."
-        }
-
-        $FileSize = (Get-Item $Destination).Length
-
-        if ($FileSize -le 0) {
-            throw "Arquivo vazio."
-        }
-
-        Write-Host "[OK] $Destination" -ForegroundColor Green
-
-    }
-    catch {
-
-        Write-Host "[ERRO] $Uri" -ForegroundColor Red
-        Write-Host $_.Exception.Message -ForegroundColor Yellow
-
-        throw
-    }
-}
-
-#
-# Diretórios
-#
-
-Write-Host ""
-Write-Host "Preparando diretorios..." -ForegroundColor Yellow
-
-New-Item `
-    -ItemType Directory `
-    -Path "C:\Scripts" `
-    -Force | Out-Null
-
-New-Item `
-    -ItemType Directory `
-    -Path "C:\Windows\Setup\Scripts" `
-    -Force | Out-Null
-
-#
-# Downloads
-#
-
-Write-Host ""
-Write-Host "Baixando arquivos..." -ForegroundColor Yellow
-
-try {
-
-    Get-RepoFile `
-        -Uri "$Repo/unattend.xml" `
-        -Destination "C:\Windows\System32\Sysprep\unattend.xml"
-
-    Get-RepoFile `
-        -Uri "$Repo/PostDeploy.ps1" `
-        -Destination "C:\Scripts\PostDeploy.ps1"
-
-    Get-RepoFile `
-        -Uri "$Repo/CleanGolden.ps1" `
-        -Destination "C:\Scripts\CleanGolden.ps1"
-
-    Get-RepoFile `
-        -Uri "$Repo/StartPostDeploy.ps1" `
-        -Destination "C:\Scripts\StartPostDeploy.ps1"
-
-    Get-RepoFile `
-        -Uri "$Repo/SetupComplete.cmd" `
-        -Destination "C:\Windows\Setup\Scripts\SetupComplete.cmd"
-
-}
-catch {
-
-    Write-Host ""
-    Write-Host "Falha ao baixar arquivos." -ForegroundColor Red
-    Write-Host ""
-
-    return
-}
-
-#
-# Validação local
-#
-
-Write-Host ""
-Write-Host "Validando arquivos locais..." -ForegroundColor Yellow
-Write-Host ""
-
+# InstallGolden.ps1 - executar no Audit Mode como administrador
+$ErrorActionPreference = 'Stop'
+$Repo = 'https://raw.githubusercontent.com/mzti/golden-image/main'
 $Files = @(
-    "C:\Windows\System32\Sysprep\unattend.xml",
-    "C:\Scripts\PostDeploy.ps1",
-    "C:\Scripts\CleanGolden.ps1",
-    "C:\Windows\Setup\Scripts\SetupComplete.cmd"
+    @{ Name='unattend.xml'; Destination='C:\Windows\System32\Sysprep\unattend.xml' },
+    @{ Name='CleanGolden.ps1'; Destination='C:\Scripts\CleanGolden.ps1' },
+    @{ Name='PostDeploy.ps1'; Destination='C:\Scripts\PostDeploy.ps1' },
+    @{ Name='StartPostDeploy.ps1'; Destination='C:\Scripts\StartPostDeploy.ps1' }
 )
-
-$Failed = $false
-
-foreach ($File in $Files) {
-    if (Test-Path $File) {
-        Write-Host "[OK] $File" -ForegroundColor Green
-    }
-    else {
-        Write-Host "[ERRO] $File" -ForegroundColor Red
-        $Failed = $true
-    }
+$admin = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not $admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Execute como administrador.' }
+if (-not (Test-Path 'C:\Windows\System32\Sysprep')) { throw 'Sysprep nao encontrado.' }
+New-Item -ItemType Directory -Path 'C:\Scripts' -Force | Out-Null
+foreach ($entry in $Files) {
+    $url = "$Repo/$($entry.Name)"
+    $temp = "$($entry.Destination).download"
+    try {
+        $head = Invoke-WebRequest -Uri $url -Method Head -UseBasicParsing -ErrorAction Stop
+        if ($head.StatusCode -ne 200) { throw "HTTP $($head.StatusCode): $url" }
+        Invoke-WebRequest -Uri $url -OutFile $temp -UseBasicParsing -ErrorAction Stop
+        if ((Get-Item $temp).Length -eq 0) { throw "Arquivo vazio: $url" }
+        Move-Item -LiteralPath $temp -Destination $entry.Destination -Force
+        Write-Host "[OK] $($entry.Name)" -ForegroundColor Green
+    } finally { Remove-Item $temp -Force -ErrorAction SilentlyContinue }
 }
-
-if ($Failed) {
-    Write-Host ""
-    Write-Host "Falha na validacao dos arquivos." -ForegroundColor Red
-    Write-Host ""
-    return
+foreach ($name in @('CleanGolden.ps1','PostDeploy.ps1','StartPostDeploy.ps1')) {
+    $tokens=$null; $errors=$null
+    [System.Management.Automation.Language.Parser]::ParseFile("C:\Scripts\$name",[ref]$tokens,[ref]$errors) | Out-Null
+    if ($errors.Count -gt 0) { throw "Erro de sintaxe em $name : $($errors[0])" }
 }
-
-#
-# Resumo
-#
-
-Write-Host ""
-Write-Host "Arquivos instalados com sucesso." -ForegroundColor Green
-Write-Host ""
-
-Write-Host "Arquivos:" -ForegroundColor Cyan
-
-Write-Host " - C:\Windows\System32\Sysprep\unattend.xml"
-Write-Host " - C:\Scripts\PostDeploy.ps1"
-Write-Host " - C:\Scripts\CleanGolden.ps1"
-Write-Host " - C:\Windows\Setup\Scripts\SetupComplete.cmd"
-
-#
-# Executa CleanGolden
-#
-
-Write-Host ""
-Write-Host "Executando CleanGolden..." -ForegroundColor Yellow
-Write-Host ""
-
-powershell.exe `
-    -ExecutionPolicy Bypass `
-    -File "C:\Scripts\CleanGolden.ps1"
-
-Write-Host ""
-Write-Host "==========================================" -ForegroundColor Green
-Write-Host " Golden pronta para captura"
-Write-Host "==========================================" -ForegroundColor Green
-Write-Host ""
-
-Write-Host "Checklist:" -ForegroundColor Cyan
-
-Write-Host ""
-Write-Host "1 - Executar MZTOOL"
-Write-Host "2 - Implementacao Completa"
-Write-Host "3 - Ajustar Visual Effects"
-Write-Host "4 - Definir Chrome como navegador padrao"
-Write-Host "5 - Definir Acrobat como PDF padrao"
-Write-Host "6 - Conferir area de trabalho"
-Write-Host "7 - Conferir taskbar"
-Write-Host "8 - Conferir atalhos"
-
-Write-Host ""
-Write-Host "Comando final:" -ForegroundColor Yellow
-Write-Host ""
-
-Write-Host "sysprep /generalize /oobe /shutdown"
-
-Write-Host ""
+[xml]$xml = Get-Content 'C:\Windows\System32\Sysprep\unattend.xml' -Raw
+& "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File 'C:\Scripts\CleanGolden.ps1'
+if ($LASTEXITCODE -ne 0) { throw "CleanGolden falhou com codigo $LASTEXITCODE" }
+Write-Host 'Arquivos preparados. Valide a VM e execute sysprep /generalize /oobe /shutdown.' -ForegroundColor Green

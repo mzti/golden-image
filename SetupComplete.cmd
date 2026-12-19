@@ -1,5 +1,3 @@
 @echo off
-
-powershell.exe -ExecutionPolicy Bypass -File C:\Scripts\PostDeploy.ps1
-
+REM Legado: PostDeploy inicia no primeiro login pelo unattend.xml.
 exit /b 0
