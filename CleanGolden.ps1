@@ -3,30 +3,35 @@ Write-Host "MZTI GOLDEN CLEANUP" -ForegroundColor Cyan
 Write-Host ""
 
 #
-# APPX QUE BLOQUEIAM O SYSPREP
+# WINGET SOURCE - PROVISIONAMENTO
 #
 
-Write-Host "Removendo AppX problematicos..." -ForegroundColor Yellow
+Write-Host "Provisionando Winget.Source..." -ForegroundColor Yellow
+
+$Source = Join-Path $env:TEMP "source.msix"
 
 try {
+    Invoke-WebRequest `
+        -Uri "https://cdn.winget.microsoft.com/cache/source.msix" `
+        -OutFile $Source `
+        -UseBasicParsing `
+        -ErrorAction Stop
 
-    Get-AppxPackage -AllUsers |
-    Where-Object {
-        $_.Name -eq "Microsoft.Winget.Source"
-    } |
-    ForEach-Object {
+    Add-AppxProvisionedPackage `
+        -Online `
+        -PackagePath $Source `
+        -SkipLicense `
+        -ErrorAction Stop | Out-Null
 
-        Write-Host "Removendo $($_.Name)"
-
-        Remove-AppxPackage `
-            -Package $_.PackageFullName `
-            -AllUsers `
-            -ErrorAction SilentlyContinue
-
-    }
-
+    Write-Host "[OK] Winget.Source provisionado." -ForegroundColor Green
 }
-catch {}
+catch {
+    Write-Host "[ERRO] $($_.Exception.Message)" -ForegroundColor Red
+    throw
+}
+finally {
+    Remove-Item $Source -Force -ErrorAction SilentlyContinue
+}
 
 
 #
