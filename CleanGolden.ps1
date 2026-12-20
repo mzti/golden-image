@@ -8,5 +8,5 @@ if (-not (Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq 'Mic
     }
     finally { Remove-Item $src -Force -ErrorAction SilentlyContinue }
 }
-#& dism.exe /Online /Cleanup-Image /StartComponentCleanup
+& dism.exe /Online /Cleanup-Image /StartComponentCleanup
 if ($LASTEXITCODE -ne 0) { throw "DISM falhou: $LASTEXITCODE" }
